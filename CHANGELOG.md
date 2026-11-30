@@ -2,6 +2,25 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## v0.2.0
+
+按模型看用量：参考 DeepSeek 用量页的口径，在「Token 使用趋势」卡片里加一张「按模型」表。
+
+### 新增
+
+- `lib/model-catalog.js`：通过 DSH 的 `llm` 服务（`listProviders()` + `listModels()`）列出已接入的 provider 与模型；5 分钟缓存、单 provider 4 秒超时、后台刷新不阻塞请求；服务缺失或首次未就绪时退化为会话日志里出现过的模型。
+- `/api/deepseek-balance/summary` 的 `usage` 增加 `models.day/week/month.rows`：每个模型在窗口内的输入（缓存未命中）/ 缓存命中 / 输出 / 合计 / 请求数，含 provider 显示名与「未接入目录」标记。
+- Client：Token 卡片底部加「按模型」表 —— 模型（含 provider 与请求次数）、输入、缓存命中、输出、合计、占比条；配置了但没用过的模型显示为「未使用」；底部有合计行。表跟随上方「按天 / 按周 / 按月」切换统计窗口。
+
+### 验证
+
+- Host 侧两种场景都跑过：无 `llm` 服务时 3 行（仅会话日志，configured=false）；注入假 `llm` 服务后 5 行（3 个有用量 + 2 个未使用），provider 显示名与排序正确。
+- Client 侧用迷你 React 运行时渲染整页并断言：Token 卡片仍在最后、表头 6 列、5 条数据行、占比条宽度 55.7% / 33.2% / 11.1% / 0% / 0%、合计行数字与窗口总计一致；headless Chrome 截图核对。
+
+### 升级提示
+
+Host 半边有改动，**需要重启 DeepSeek Harness** 才能看到「按模型」表。
+
 ## v0.1.5
 
 版式调整，只动 Client 半边，不需要重启 Harness（`Cmd + R` 即可）。
