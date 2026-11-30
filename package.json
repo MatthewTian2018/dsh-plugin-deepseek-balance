@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-deepseek-balance",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": false,
   "description": "DeepSeek 余额仪表盘：在 DSH 设置里查看余额、消耗速度与余额趋势",
   "license": "MIT",

@@ -2,6 +2,21 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## v0.3.1
+
+去掉重复的 DeepSeek 选项卡。
+
+### 变更
+
+- Host：`providers[]` 分组 —— 所有 DeepSeek 系 provider（如 官方 / 账户）合并成一个名为「DeepSeek」的选项卡：余额只展示一份，用量按 provider 累加、按模型行按模型 id 去重累加；面板里保留 `providers[]` 记录合并了哪些 provider。其它厂商仍是一个 provider 一个选项卡。
+- Client：提示文案改为「已合并 N 个 DeepSeek provider 的用量（同一账户余额）」，不再出现重复页签。
+- docs 截图更新为合并后的两个选项卡。
+
+### 验证
+
+- Host：注入含 `deepseek-official` / `deepseek-account` / `xiaomi` 的假目录后只剩 2 个面板（DeepSeek 合并 + xiaomi），合并后总量等于各 provider 之和（666,105,343 + 81,713,038 = 747,818,381，与全量 totals 一致）。
+- Client：迷你 React 运行时渲染 —— 选项卡为「DeepSeek | xiaomi」，DeepSeek 页显示合并提示与 2 条模型行；切到 xiaomi 显示离线卡片。
+
 ## v0.3.0
 
 改成按厂商的选项卡界面：设置里这一项从「余额」改名为「Token 余额」，页面标题变成已接入厂商的选项卡，切换选项卡即切换整套余额与用量视图。

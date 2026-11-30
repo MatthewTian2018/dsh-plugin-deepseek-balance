@@ -42,7 +42,7 @@ dsh plugin --profile web add github:MatthewTian2018/dsh-plugin-deepseek-balance
 
 ![按厂商选项卡](./docs/tabs-deepseek.png)
 
-- **按厂商 / 模型选项卡**：读取 DSH 已接入的 provider（`ctx.llm.listProviders()`），每个厂商一个选项卡，切换后整页内容跟着切到该厂商。
+- **按厂商 / 模型选项卡**：读取 DSH 已接入的 provider（`ctx.llm.listProviders()`），每个厂商一个选项卡，切换后整页内容跟着切到该厂商；DeepSeek 的多个 provider（官方 / 账户）指向同一账户，会合并成一个「DeepSeek」选项卡。
 - **每个选项卡内全套内容**：账户余额仪表（有余额接口的厂商）、余额趋势、该厂商的 token 使用趋势、该厂商的按模型明细；没有余额接口的厂商（如小米 MiMo）只显示用量统计与趋势。
 - **环形仪表**：以预算为分母显示当前余额占比，预算可在页面内直接改（防抖 450 ms 落盘）。
 - **余额构成**：区分充值余额与赠送余额，多币种按币种符号显示（CNY / USD / EUR / JPY）。
@@ -180,7 +180,7 @@ API Key 只在 Host 进程读取，按以下顺序：
 - 「按模型」表的模型清单来自 DSH `llm` 服务的注册路由：只在配置里声明、从未激活的 provider（dormant）没有模型目录，不会出现在表里；目录首次加载前或查询超时时，表里只显示会话日志中出现过的模型。
 - 表里的占比按「合计 tokens」计算，包含缓存命中部分；缓存命中价格更低，占比不等于费用占比。
 - 选项卡只列出 DSH `llm` 服务里**已注册**的 provider；只在配置里声明、从未激活的 provider（dormant）不会出现。
-- 余额查询目前只覆盖 DeepSeek 账户（`/user/balance`）；多个 DeepSeek provider（如 官方 / 账户）会共用同一份账户余额，界面会标注这一点；其它厂商没有余额接口，只会显示用量。
+- 余额查询目前只覆盖 DeepSeek 账户（`/user/balance`）；DeepSeek 的多个 provider（如 官方 / 账户）共用同一账户余额，已合并成一个选项卡，用量与按模型明细累加，卡片里会标注合并了几个 provider；其它厂商没有余额接口，只会显示用量。
 
 ## 开发
 
