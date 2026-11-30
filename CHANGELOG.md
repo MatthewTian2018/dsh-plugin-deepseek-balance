@@ -2,6 +2,27 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## v0.3.0
+
+改成按厂商的选项卡界面：设置里这一项从「余额」改名为「Token 余额」，页面标题变成已接入厂商的选项卡，切换选项卡即切换整套余额与用量视图。
+
+### 新增
+
+- `providers[]` 面板：Host 用 `ctx.llm.listProviders()` 的注册顺序组装每个厂商的面板，包含该厂商的余额（DeepSeek 系）、余额历史与指标、token 用量（天/周/月分桶 + 按模型行）。
+- Token 用量按 provider 拆分：`usage.providers` 里每个 provider 一份 dataset，`providers[]` 面板复用同一份数据。
+- Client：顶部选项卡（选中项记进 localStorage）；DeepSeek 系显示仪表盘 + 余额趋势 + token 趋势 + 按模型；没有余额接口的厂商显示「未提供余额接口」+ 用量概览 + token 趋势 + 按模型。
+- 多个 DeepSeek provider 共用同一账户余额时，界面上有说明文案。
+
+### 验证
+
+- Host：注入假 `llm` 服务后得到 3 个面板（deepseek-official / deepseek-account / xiaomi），kind、balanceCapable、按模型行数、预算与历史字段均正确；无 `llm` 时退化为单账户面板。
+- Client：迷你 React 运行时渲染并模拟点击选项卡 —— 默认 DeepSeek 官方（3 张卡 + 2 条模型行）、切到小米 MiMo（「未提供余额接口」、无余额趋势、2 条模型行、页脚说明）、切到 DeepSeek 账户（3 张卡 + 1 条模型行），选项卡选中态写入 localStorage。
+- headless Chrome 截图核对两个选项卡的外观。
+
+### 升级提示
+
+Host 与 Client 都改了，**需要重启 DeepSeek Harness**（之后改 Client 只需 `Cmd + R`）。
+
 ## v0.2.0
 
 按模型看用量：参考 DeepSeek 用量页的口径，在「Token 使用趋势」卡片里加一张「按模型」表。

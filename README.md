@@ -1,17 +1,18 @@
 # dsh-plugin-deepseek-balance
 
-DeepSeek 余额仪表盘插件 —— 在 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）的「设置 → 余额」里查看账户余额、余额构成、消耗速度与余额趋势。
+多厂商 Token 余额仪表盘插件 —— 在 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）的「设置 → Token 余额」里，按已接入的厂商/模型切换选项卡，查看该厂商的账户余额（若能查到）与 token 用量趋势。
 
 ```
-设置 → 余额
-┌──────────────────────────────────────────────┐
-│  DeepSeek 余额                    ● 实时      │
-│  ┌────────┐   总余额 ¥86.05                   │
-│  │  86%   │   赠金 ¥5.82 · 充值 ¥80.22        │
-│  └────────┘   预算 ¥100                       │
-│  日均消耗 ¥1.28   可用约 67 天                 │
-│  趋势 ────╲╱────  24 小时 / 7 天 / 30 天 / 全部 │
-└──────────────────────────────────────────────┘
+设置 → Token 余额
+┌────────────────────────────────────────────────────────┐
+│  [ DeepSeek 官方 ] [ DeepSeek 账户 ] [ 小米 MiMo ]   ● 实时 │
+│  ┌────────┐   总余额 ¥62.48                             │
+│  │  62%   │   赠金 ¥0.00 · 充值 ¥62.48                  │
+│  └────────┘   预算 ¥100 · 预计可用 244 天                │
+│  余额趋势 ────╲╱────  24 小时 / 7 天 / 30 天 / 全部       │
+│  Token 使用趋势 ────  按天 / 按周 / 按月                  │
+│  按模型：DeepSeek Flash 414.61M · DeepSeek V4 Pro 未使用  │
+└────────────────────────────────────────────────────────┘
 ```
 
 ## 这是什么
@@ -39,8 +40,10 @@ dsh plugin --profile web add github:MatthewTian2018/dsh-plugin-deepseek-balance
 
 ## 功能
 
-![Token 使用趋势](./docs/token-trend.png)
+![按厂商选项卡](./docs/tabs-deepseek.png)
 
+- **按厂商 / 模型选项卡**：读取 DSH 已接入的 provider（`ctx.llm.listProviders()`），每个厂商一个选项卡，切换后整页内容跟着切到该厂商。
+- **每个选项卡内全套内容**：账户余额仪表（有余额接口的厂商）、余额趋势、该厂商的 token 使用趋势、该厂商的按模型明细；没有余额接口的厂商（如小米 MiMo）只显示用量统计与趋势。
 - **环形仪表**：以预算为分母显示当前余额占比，预算可在页面内直接改（防抖 450 ms 落盘）。
 - **余额构成**：区分充值余额与赠送余额，多币种按币种符号显示（CNY / USD / EUR / JPY）。
 - **消耗指标**：日均消耗、按当前速率可用的天数、预算剩余、距上次快照时间。
@@ -55,9 +58,9 @@ dsh plugin --profile web add github:MatthewTian2018/dsh-plugin-deepseek-balance
 | 半边 | 文件 | 作用 |
 | --- | --- | --- |
 | Host | `lib/index.js` | 挂 `GET /api/deepseek-balance/summary`、`POST /api/deepseek-balance/budget`；请求 DeepSeek `/user/balance`；落盘采样历史 |
-| Client | `lib/client.js` | 注册 `settings.section`：「余额」分区，环形仪表 / 构成 / 趋势 / 指标 |
+| Client | `lib/client.js` | 注册 `settings.section`：「Token 余额」分区，按厂商选项卡 + 余额仪表 / 余额趋势 / token 趋势 / 按模型明细 |
 | Host 子模块 | `lib/token-usage.js` | 解压 `~/.dsh/sessions/**/session*.jsonl.zstd`，抽出 `assistant/message` 的 usage，按天/周/月分桶 |
-| Host 子模块 | `lib/model-catalog.js` | 用 `ctx.llm.listProviders()/listModels()` 取已接入模型，按需缓存，与会话用量合并 |
+| Host 子模块 | `lib/model-catalog.js` | 用 `ctx.llm.listProviders()/listModels()` 取已接入的 provider 与模型，按需缓存，与会话用量合并成每个厂商的面板数据 |
 | Bundle | `cordis.patch.yml` | 被 profile 作为组合包（bundle）引入时，把自己插进 Loader 树 |
 
 本包是一个**组合包**：`package.json` 里 `dsh.bundle.patch` 指向 `cordis.patch.yml`，被 profile 的 `dsh.profile.bundles` 列出时生效。
@@ -156,7 +159,7 @@ API Key 只在 Host 进程读取，按以下顺序：
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
-| `GET` | `/api/deepseek-balance/summary?force=1` | 余额 + 余额趋势 + 指标 + 预算 + token 用量（`usage.day/week/month` 分桶、`usage.models.day/week/month.rows` 按模型明细）；15 s 缓存，`force=1` 跳过 |
+| `GET` | `/api/deepseek-balance/summary?force=1` | 余额 + 余额趋势 + 指标 + 预算 + token 用量（`usage.*` 全量）+ **`providers[]`**（按厂商的面板：余额、历史、用量、按模型行）+ `catalog` 目录元信息；15 s 缓存，`force=1` 跳过 |
 | `POST` | `/api/deepseek-balance/budget` | `{"budget": 100}`，仅接受 POST |
 
 两条路由挂在 DSH 自身的鉴权之后：未带登录 cookie 一律 401，且只监听回环地址。
@@ -176,6 +179,8 @@ API Key 只在 Host 进程读取，按以下顺序：
 - 只统计 `assistant/message` 记录里的 usage，压缩摘要（compaction）等记录不计入。
 - 「按模型」表的模型清单来自 DSH `llm` 服务的注册路由：只在配置里声明、从未激活的 provider（dormant）没有模型目录，不会出现在表里；目录首次加载前或查询超时时，表里只显示会话日志中出现过的模型。
 - 表里的占比按「合计 tokens」计算，包含缓存命中部分；缓存命中价格更低，占比不等于费用占比。
+- 选项卡只列出 DSH `llm` 服务里**已注册**的 provider；只在配置里声明、从未激活的 provider（dormant）不会出现。
+- 余额查询目前只覆盖 DeepSeek 账户（`/user/balance`）；多个 DeepSeek provider（如 官方 / 账户）会共用同一份账户余额，界面会标注这一点；其它厂商没有余额接口，只会显示用量。
 
 ## 开发
 
