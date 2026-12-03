@@ -1,8 +1,8 @@
 {
   "name": "dsh-plugin-deepseek-balance",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "private": false,
-  "description": "DeepSeek 余额仪表盘：在 DSH 设置里查看余额、消耗速度与余额趋势",
+  "description": "DeepSeek 余额仪表盘：在 DSH 侧边栏查看余额、消耗速度与余额趋势",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -31,7 +31,7 @@
       "platform": "web",
       "inject": [
         "@deepseek-ai/dsh-client-locale",
-        "@deepseek-ai/dsh-client-ui-settings"
+        "@deepseek-ai/dsh-client-ui-sidebar"
       ]
     }
   },
@@ -46,6 +46,7 @@
     "cordis.patch.yml",
     "README.md",
     "LICENSE",
+    "docs/sidebar-entry.png",
     "docs/tabs-deepseek.png",
     "docs/tabs-xiaomi.png",
     "docs/token-trend.png"

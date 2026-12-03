@@ -2,6 +2,31 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## v0.4.0
+
+仪表盘从「设置 → Token 余额」搬到左栏：侧边栏多了「Token 余额」入口，点开是中央主区的一整页；设置面板里不再出现这一项。
+
+### 变更
+
+- Client：注册方式由 `settings.section` 换成左栏标准入口 —— `sidebar.panellist`（左栏图标 + 文字，`order: 12`，排在「自动化任务」之后）+ `main`（`key: deepseek-balance`）。两者的 id 必须同名：外壳点图标时按 id 反查 `main` 面板。
+- Client：`inject` 从 `['slots']` 改为 `['slots', 'layout']`，保证布局服务先就绪再挂面板。
+- Client：面板自带整页外壳（`.dsb-page`）—— 标题「Token 余额」+ 一行说明、独立滚动容器、`clamp(24px,4vw,48px)` 内边距与 920px 内容宽度；仪表盘本体（厂商选项卡、环形仪表、余额趋势、token 趋势、按模型表）原样复用，设置分区那种「外壳给标题和内边距」的假设随之去掉。
+- Client：`BalanceSection` 新增 `embedded` 入参，整页模式下不再重复画一遍「Token 余额」标题。
+- Client：新增左栏图标 —— 270° 仪表环 + 指针 + 轴心，`currentColor` 跟随选中态，边长由外壳传入（收起成图标栏时同样适用）。
+- `package.json`：`dsh.client.inject` 里的 `dsh-client-ui-settings` 换成 `dsh-client-ui-sidebar`；描述改为「在 DSH 侧边栏查看余额」。
+- 文档：README 的入口说明、组成表、已知限制同步更新。
+
+### 迁移
+
+- 老入口没有了：原来从「设置 → Token 余额」进来的用户改从左栏进入。
+- 只有 Client 改动，`Cmd + R` 刷新即生效；预算、选项卡选中项这些 localStorage 状态不受影响。
+
+### 验证
+
+- 运行中的 DSH（`0.2.2-rc.5`）里查插槽：`sidebar.panellist` 多出 `deepseek-balance`（order 12），`settings.section` 里该项已消失，`main` 里多出 `key: deepseek-balance` —— 三处一致。
+- 截图核对：左栏第四行「Token 余额」（图标为仪表环），点击后中央主区整页打开，标题 / 说明 / 厂商选项卡 / 环形仪表 / 余额趋势全部正常，实时状态与「¥59.85」余额照常从 `/api/deepseek-balance/summary` 取到。
+- 无头渲染（React 18 + `renderToStaticMarkup`，模拟 `window.__ModuleLoader__`）：两个注册项、`id === key`、label 为「Token 余额」、图标 svg 随 `size` 变化、页面外壳与滚动容器存在、样式表只注入一次。
+
 ## v0.3.1
 
 去掉重复的 DeepSeek 选项卡。
